@@ -354,6 +354,22 @@
     if (hash) setTimeout(function () { scrollToHash(hash, p.el); }, 30);
     else window.scrollTo(0, restoreScroll ? (p.scroll || 0) : 0);
   }
+  // Find a page's content. Older copies of a page (e.g. one the browser saved before
+  // this update) have no <div class="page">, so wrap everything except the shared parts.
+  var SHARED = ".nav, .np, .lightbox, script";
+  function extractPage(doc, live) {
+    var el = doc.querySelector(".page");
+    if (el) return el;
+    var wrap = doc.createElement("div");
+    wrap.className = "page";
+    Array.prototype.slice.call(doc.body.childNodes).forEach(function (n) {
+      if (n.nodeType === 1 && n.matches(SHARED)) return;
+      wrap.appendChild(n);
+    });
+    if (live) doc.body.insertBefore(wrap, doc.body.querySelector("script") || null);
+    return wrap;
+  }
+
   function loadPage(url, push, restoreScroll) {
     var key = pageKey(url);
     var hash = url.hash;
@@ -363,28 +379,28 @@
       showPage(key, hash, restoreScroll);
       return;
     }
-    fetch(url.href, { credentials: "same-origin" })
+    // "no-cache" = always check GitHub for the latest version instead of a saved copy
+    fetch(url.href, { credentials: "same-origin", cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, "text/html");
-        var incoming = doc.querySelector(".page");
-        if (!incoming) throw new Error("no page content");
-        var el = document.importNode(incoming, true);
+        var el = document.importNode(extractPage(doc, false), true);
         var last = pages[currentKey].el;
         last.parentNode.insertBefore(el, last.nextSibling);
         pages[key] = { el: el, title: doc.title, bodyClass: doc.body.className, scroll: 0 };
-        initPage(el);
+        // A problem drawing photos/posters shouldn't cost a page reload (which would stop the music)
+        try { initPage(el); } catch (err) { if (window.console) console.error(err); }
         if (push) history.pushState({ key: key }, "", url.href);
         showPage(key, hash, restoreScroll);
       })
-      .catch(function () { location.href = url.href; }); // fall back to a normal page load
+      .catch(function () { location.href = url.href; }); // couldn't load it at all: normal page load
   }
 
-  var firstPage = document.querySelector(".page");
+  var firstPage = extractPage(document, true);
   if (firstPage) {
     currentKey = pageKey(location);
     pages[currentKey] = { el: firstPage, title: document.title, bodyClass: document.body.className, scroll: 0 };
-    initPage(firstPage);
+    try { initPage(firstPage); } catch (err) { if (window.console) console.error(err); }
     history.replaceState({ key: currentKey }, "", location.href);
 
     // Page switching needs a web server; when the files are opened straight from disk, links work normally.
