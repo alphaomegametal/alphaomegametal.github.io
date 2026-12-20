@@ -6,7 +6,7 @@
 // - Full-screen photo viewer (lightbox)
 
 (function () {
-  var PHOTO_DIR = "../Img/Gal/";
+  var PHOTO_DIR = "Img/Gal/";
   var allPhotos = (window.GALLERY_PHOTOS || []).slice();
 
   var year = document.getElementById("year");

@@ -21,12 +21,10 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
-            const seen = new Set();
+            // Every image in Img/Gal is shown, so keep only one copy of each photo in that folder.
             const files = fs.readdirSync("Img/Gal")
               .filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f))
-              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
-              // skip duplicates with the same name but a different extension (e.g. IMG16.jpg + IMG16.png)
-              .filter(f => { const b = f.replace(/\.[^.]+$/, "").toLowerCase(); if (seen.has(b)) return false; seen.add(b); return true; });
+              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
             const target = "photos.js";
             const out =
               "// List of photos in Img/Gal/ used by the Gallery and Photos sections.\n" +
