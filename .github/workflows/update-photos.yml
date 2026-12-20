@@ -1,0 +1,51 @@
+# Rebuilds photos.js from the contents of Img/Gal whenever photos change.
+# Just upload/delete photos in Img/Gal on GitHub and this keeps the site's list in sync.
+name: Update photo list
+
+on:
+  push:
+    paths:
+      - "Img/Gal/**"
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate photos.js
+        run: |
+          node -e '
+            const fs = require("fs");
+            const seen = new Set();
+            const files = fs.readdirSync("Img/Gal")
+              .filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f))
+              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+              // skip duplicates with the same name but a different extension (e.g. IMG16.jpg + IMG16.png)
+              .filter(f => { const b = f.replace(/\.[^.]+$/, "").toLowerCase(); if (seen.has(b)) return false; seen.add(b); return true; });
+            const target = "photos.js";
+            const out =
+              "// List of photos in Img/Gal/ used by the Gallery and Photos sections.\n" +
+              "// This file is regenerated automatically by .github/workflows/update-photos.yml\n" +
+              "// whenever photos are added to or removed from Img/Gal on GitHub.\n" +
+              "// You can also edit it by hand: one filename per line, in quotes, followed by a comma.\n" +
+              "window.GALLERY_PHOTOS = " + JSON.stringify(files, null, 2) + ";\n";
+            fs.writeFileSync(target, out);
+            console.log("Wrote " + files.length + " photos to " + target);
+          '
+
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "photos.js already up to date"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Update photo list"
+            git push
+          fi
