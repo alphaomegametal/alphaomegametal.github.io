@@ -462,6 +462,9 @@ section { position: relative; padding: 100px 0; overflow: hidden; scroll-margin-
 #upcoming-grid { column-count: 3; }
 @media (max-width: 1000px) { #upcoming-grid { column-count: 2; } }
 @media (max-width: 500px)  { #upcoming-grid, .poster-grid { column-count: 1; } }
+#home-gigs { column-count: 4; }
+@media (max-width: 1000px) { #home-gigs { column-count: 2; } }
+@media (max-width: 500px)  { #home-gigs { column-count: 1; } }
 .empty-msg { margin: 0; padding: 30px; text-align: center; color: var(--grey); border: 1px dashed #333; }
 .empty-msg a { color: var(--white); border-bottom: 2px solid var(--red); text-decoration: none; }
 /* ---------- Merch ---------- */

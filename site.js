@@ -177,7 +177,8 @@
   }
   var upcomingGrid = document.getElementById("upcoming-grid");
   var pastGrid = document.getElementById("past-grid");
-  var gigGrids = upcomingGrid || pastGrid;
+  var homeGigs = document.getElementById("home-gigs");
+  var gigGrids = upcomingGrid || pastGrid || homeGigs;
   if (gigGrids) {
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var posters = (window.GIG_POSTERS || []).map(function (n) { return GIG_DIR + n; });
@@ -195,6 +196,19 @@
       else emptyMessage(upcomingGrid, "No shows announced right now. Follow us on " +
         '<a href="https://en-gb.facebook.com/alphaomegametal/" target="_blank" rel="noopener">Facebook</a> or ' +
         '<a href="https://instagram.com/alphaomegametal/" target="_blank" rel="noopener">Instagram</a> for the next one.');
+    }
+    // Home page: upcoming shows if there are any, otherwise the latest past shows
+    if (homeGigs) {
+      var n = parseInt(homeGigs.getAttribute("data-count"), 10) || 4;
+      var title = document.getElementById("home-gigs-title");
+      var showList = upcoming.length ? upcoming.slice(0, n) : past.slice(0, n);
+      if (title) {
+        var label = upcoming.length ? "Upcoming Shows" : "Recent Shows";
+        title.textContent = label;
+        title.setAttribute("data-ghost", "Gigs");
+      }
+      if (showList.length) render(homeGigs, showList, gigOpts);
+      else emptyMessage(homeGigs, "Shows coming soon.");
     }
     if (pastGrid) {
       if (past.length) render(pastGrid, past, gigOpts);
