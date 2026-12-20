@@ -1,24 +1,17 @@
 // Shared script for all Alpha Omega pages.
 // - Navbar: goes solid on scroll, full-screen menu on phones
-// - Pages switch without reloading, so music keeps playing (see "Page switching")
-// - "Now Playing" bar pinned to the bottom of every page
+// - Pages switch without reloading, so a Bandcamp player keeps playing (see "Page switching")
 // - Sections fade in as you scroll
 // - Random gallery, all-photos grid, gig posters, full-size viewer (lightbox)
 //
 // Each page's content sits inside <div class="page">. Everything outside it
-// (navbar, Now Playing bar, viewer) stays put when you move between pages.
+// (navbar, image viewer) stays put when you move between pages.
 
 (function () {
   var PHOTO_DIR = "Img/Gal/";
   var GIG_DIR = "Img/Gigs/";
   var allPhotos = (window.GALLERY_PHOTOS || []).map(function (n) { return PHOTO_DIR + n; });
   var allPosters = (window.GIG_POSTERS || []).map(function (n) { return GIG_DIR + n; });
-
-  // Releases for the Now Playing bar (Bandcamp album IDs)
-  var RELEASES = [
-    { id: "1168449498", name: "Crows of Golgotha", short: "Crows EP" },
-    { id: "245614344", name: "Alpha Omega", short: "Debut Album" }
-  ];
 
   // ---------- Small helpers ----------
   // Fisher-Yates shuffle (returns a new array)
@@ -356,7 +349,7 @@
   }
   // Find a page's content. Older copies of a page (e.g. one the browser saved before
   // this update) have no <div class="page">, so wrap everything except the shared parts.
-  var SHARED = ".nav, .np, .lightbox, script";
+  var SHARED = ".nav, .lightbox, script";
   function extractPage(doc, live) {
     var el = doc.querySelector(".page");
     if (el) return el;
@@ -428,47 +421,4 @@
     }
   }
 
-  // ---------- Now Playing bar ----------
-  function playerSrc(id) {
-    return "https://bandcamp.com/EmbeddedPlayer/album=" + id +
-           "/size=small/bgcol=000000/linkcol=d40d0d/transparent=true/";
-  }
-  var np = document.createElement("div");
-  np.className = "np";
-  np.setAttribute("role", "region");
-  np.setAttribute("aria-label", "Now playing");
-  np.innerHTML =
-    '<button class="np-tab" aria-label="Show player"><i class="fa fa-music"></i> Listen</button>' +
-    '<div class="np-inner">' +
-      '<span class="np-label"><i class="fa fa-music"></i> Now Playing</span>' +
-      '<div class="np-releases">' +
-        RELEASES.map(function (r, i) {
-          return '<button data-i="' + i + '"' + (i === 0 ? ' class="active"' : "") +
-                 ' title="' + r.name + '">' + r.short + '</button>';
-        }).join("") +
-      '</div>' +
-      '<iframe class="np-player" title="Alpha Omega music player" src="' + playerSrc(RELEASES[0].id) + '" seamless></iframe>' +
-      '<button class="np-min" aria-label="Hide player"><i class="fa fa-chevron-down"></i></button>' +
-    '</div>';
-  document.body.appendChild(np);
-  document.documentElement.classList.add("has-np");
-
-  var npFrame = np.querySelector(".np-player");
-  np.querySelectorAll(".np-releases button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      if (b.classList.contains("active")) return;
-      np.querySelectorAll(".np-releases button").forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
-      npFrame.src = playerSrc(RELEASES[+b.getAttribute("data-i")].id);
-    });
-  });
-  // Hiding the bar only slides it out of the way; anything playing keeps playing.
-  function setNpHidden(hidden) {
-    np.classList.toggle("np-hidden", hidden);
-    document.documentElement.classList.toggle("np-is-hidden", hidden);
-    try { localStorage.setItem("aoPlayerHidden", hidden ? "1" : "0"); } catch (err) {}
-  }
-  np.querySelector(".np-min").addEventListener("click", function () { setNpHidden(true); });
-  np.querySelector(".np-tab").addEventListener("click", function () { setNpHidden(false); });
-  try { if (localStorage.getItem("aoPlayerHidden") === "1") setNpHidden(true); } catch (err) {}
 })();

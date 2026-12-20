@@ -504,80 +504,9 @@ section { position: relative; padding: 100px 0; overflow: hidden; scroll-margin-
 .email:hover { color: var(--red); }
 .copy { margin: 70px 0 0; color: #5a5a5a; font-family: var(--cond); font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; }
 
-/* ---------- Now Playing bar ---------- */
+/* Hidden pages (visited earlier, kept loaded so music keeps playing) */
 .page[hidden] { display: none; }
-.has-np body { padding-bottom: 64px; }
-.has-np.np-is-hidden body { padding-bottom: 0; }
-.has-np .scroll-cue { bottom: 84px; }
-.np {
-  position: fixed;
-  z-index: 90;
-  left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, .96);
-  border-top: 3px solid var(--red);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, .6);
-  transition: transform .35s ease;
-}
-.np-inner { display: flex; align-items: center; gap: 16px; max-width: 1200px; margin: 0 auto; padding: 8px 16px; }
-.np-label {
-  flex: none;
-  font-family: var(--cond);
-  font-weight: 700;
-  font-size: .9rem;
-  letter-spacing: .25em;
-  text-transform: uppercase;
-  color: var(--red);
-}
-.np-releases { display: flex; gap: 6px; flex: none; }
-.np-releases button {
-  padding: 6px 12px;
-  background: transparent;
-  border: 2px solid #333;
-  color: var(--grey);
-  font-family: var(--cond);
-  font-weight: 700;
-  font-size: .85rem;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color .2s, color .2s, background .2s;
-}
-.np-releases button:hover { border-color: var(--white); color: var(--white); }
-.np-releases button.active { background: var(--red); border-color: var(--red); color: #fff; }
-.np-player { flex: 1; min-width: 0; height: 42px; border: 0; display: block; }
-.np-min, .np-tab {
-  background: none;
-  border: 0;
-  color: var(--grey);
-  cursor: pointer;
-  font-size: 18px;
-  padding: 6px 8px;
-}
-.np-min:hover { color: var(--red); }
-/* Tab that brings the bar back after hiding it */
-.np-tab {
-  position: absolute;
-  right: 16px;
-  bottom: 100%;
-  display: none;
-  padding: 8px 16px;
-  background: var(--red);
-  color: #fff;
-  font-family: var(--cond);
-  font-weight: 700;
-  font-size: .95rem;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  box-shadow: 4px 4px 0 #000;
-}
-.np-tab:hover { background: #fff; color: var(--black); }
-.np.np-hidden { transform: translateY(100%); }
-.np.np-hidden .np-tab { display: block; }
-@media (max-width: 700px) {
-  .np-label { display: none; }
-  .np-inner { gap: 8px; padding: 6px 8px; }
-  .np-releases button { padding: 5px 8px; font-size: .75rem; letter-spacing: .06em; }
-}
+
 /* ---------- Scroll reveal ---------- */
 .js .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
 .js .reveal.in { opacity: 1; transform: none; }
