@@ -1,11 +1,14 @@
-# Rebuilds photos.js from the contents of Img/Gal whenever photos change.
-# Just upload/delete photos in Img/Gal on GitHub and this keeps the site's list in sync.
+# Keeps the site's image lists in sync with the folders:
+#   Img/Gal  -> photos.js (Gallery + Photos page)
+#   Img/Gigs -> gigs.js   (Gigs page)
+# Just add/delete images in those folders on GitHub and this updates the lists.
 name: Update photo list
 
 on:
   push:
     paths:
       - "Img/Gal/**"
+      - "Img/Gigs/**"
   workflow_dispatch: # lets you run it manually from the Actions tab
 
 permissions:
@@ -17,33 +20,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate photos.js
+      - name: Generate photos.js and gigs.js
         run: |
           node -e '
             const fs = require("fs");
+            const list = dir => fs.existsSync(dir)
+              ? fs.readdirSync(dir)
+                  .filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f))
+                  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+              : [];
+
             // Every image in Img/Gal is shown, so keep only one copy of each photo in that folder.
-            const files = fs.readdirSync("Img/Gal")
-              .filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f))
-              .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-            const target = "photos.js";
-            const out =
+            const photos = list("Img/Gal");
+            fs.writeFileSync("photos.js",
               "// List of photos in Img/Gal/ used by the Gallery and Photos sections.\n" +
               "// This file is regenerated automatically by .github/workflows/update-photos.yml\n" +
               "// whenever photos are added to or removed from Img/Gal on GitHub.\n" +
               "// You can also edit it by hand: one filename per line, in quotes, followed by a comma.\n" +
-              "window.GALLERY_PHOTOS = " + JSON.stringify(files, null, 2) + ";\n";
-            fs.writeFileSync(target, out);
-            console.log("Wrote " + files.length + " photos to " + target);
+              "window.GALLERY_PHOTOS = " + JSON.stringify(photos, null, 2) + ";\n");
+            console.log("photos.js: " + photos.length + " photos");
+
+            const gigs = list("Img/Gigs");
+            fs.writeFileSync("gigs.js",
+              "// List of gig posters in Img/Gigs/ used by the Gigs page.\n" +
+              "// Name posters with the gig date, e.g. Gig-2027-03-14.jpg, so they sort and split into upcoming / past.\n" +
+              "// This file is regenerated automatically by .github/workflows/update-photos.yml.\n" +
+              "window.GIG_POSTERS = " + JSON.stringify(gigs, null, 2) + ";\n");
+            console.log("gigs.js: " + gigs.length + " posters");
           '
 
       - name: Commit if changed
         run: |
           if [ -z "$(git status --porcelain)" ]; then
-            echo "photos.js already up to date"
+            echo "Lists already up to date"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "Update photo list"
+            git commit -m "Update photo and gig lists"
             git push
           fi

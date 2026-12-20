@@ -417,6 +417,53 @@ section { position: relative; padding: 100px 0; overflow: hidden; scroll-margin-
 .gallery-grid a:hover img, .photo-grid a:hover img { filter: none; transform: scale(1.04); }
 .gallery-actions { margin-top: 40px; }
 
+/* ---------- Gig posters ---------- */
+.gig-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 30px;
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.gig-heading::after { content: ""; flex: 1; height: 3px; background: var(--red); transform: skewX(-35deg); }
+.gig-block + .gig-block { margin-top: 90px; }
+.poster-grid { column-count: 4; column-gap: 20px; }
+@media (max-width: 1000px) { .poster-grid { column-count: 3; } }
+@media (max-width: 700px)  { .poster-grid { column-count: 2; column-gap: 12px; } }
+.poster-grid a {
+  position: relative;
+  display: block;
+  margin-bottom: 20px;
+  break-inside: avoid;
+  background: var(--steel);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  cursor: zoom-in;
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.poster-grid a:hover { transform: translate(-3px, -3px); border-color: var(--red); box-shadow: 8px 8px 0 var(--red); }
+.poster-grid img { display: block; width: 100%; opacity: 0; transition: opacity .5s; }
+.poster-grid img.loaded { opacity: 1; }
+.poster-grid .cap {
+  display: block;
+  padding: 10px 12px;
+  font-family: var(--cond);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--white);
+  border-top: 3px solid var(--red);
+}
+#upcoming-grid { column-count: 3; }
+@media (max-width: 1000px) { #upcoming-grid { column-count: 2; } }
+@media (max-width: 500px)  { #upcoming-grid, .poster-grid { column-count: 1; } }
+.empty-msg { margin: 0; padding: 30px; text-align: center; color: var(--grey); border: 1px dashed #333; }
+.empty-msg a { color: var(--white); border-bottom: 2px solid var(--red); text-decoration: none; }
 /* ---------- Merch ---------- */
 .merch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 34px; }
 .merch-card {

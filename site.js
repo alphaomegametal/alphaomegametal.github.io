@@ -7,7 +7,7 @@
 
 (function () {
   var PHOTO_DIR = "Img/Gal/";
-  var allPhotos = (window.GALLERY_PHOTOS || []).slice();
+  var allPhotos = (window.GALLERY_PHOTOS || []).map(function (n) { return PHOTO_DIR + n; });
 
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
@@ -47,7 +47,7 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px -60px 0px" });
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add("in"); });
@@ -94,36 +94,45 @@
     return a;
   }
 
-  // Draw a list of photos into a grid. Each photo is a link to the full image,
+  // Draw a list of images into a grid. Each item is a link to the full image,
   // so it still works without JavaScript; with JS it opens the lightbox.
-  function render(grid, list) {
+  // list: array of image paths. opts.caption(path) adds a caption under each image.
+  function render(grid, list, opts) {
+    opts = opts || {};
     grid.innerHTML = "";
-    list.forEach(function (name) {
+    list.forEach(function (src) {
       var link = document.createElement("a");
-      link.href = PHOTO_DIR + name;
+      link.href = src;
       var img = document.createElement("img");
-      img.src = PHOTO_DIR + name;
-      img.alt = "Alpha Omega photo";
+      img.onload = function () { img.classList.add("loaded"); };
+      img.alt = opts.alt ? opts.alt(src) : "Alpha Omega photo";
       img.loading = "lazy";
       img.decoding = "async";
-      img.onload = function () { img.classList.add("loaded"); };
+      img.src = src;
+      if (img.complete && img.naturalWidth) img.classList.add("loaded");
       img.onerror = function () {
         // Missing/broken file: hide it and drop it from the list
         link.remove();
-        var i = list.indexOf(name);
+        var i = list.indexOf(src);
         if (i > -1) list.splice(i, 1);
       };
       link.appendChild(img);
+      if (opts.caption) {
+        var cap = document.createElement("span");
+        cap.className = "cap";
+        cap.textContent = opts.caption(src);
+        link.appendChild(cap);
+      }
       link.addEventListener("click", function (e) {
         e.preventDefault();
-        openLightbox(list, list.indexOf(name));
+        openLightbox(list, list.indexOf(src));
       });
       grid.appendChild(link);
     });
   }
 
-  function noPhotos(grid) {
-    grid.outerHTML = '<p class="w3-center w3-opacity">Photos coming soon.</p>';
+  function emptyMessage(grid, text) {
+    grid.outerHTML = '<p class="empty-msg">' + text + '</p>';
   }
 
   // Random gallery: <div id="gallery-grid" data-count="10">
@@ -136,7 +145,7 @@
       showRandom();
       if (shuffleBtn) shuffleBtn.addEventListener("click", showRandom);
     } else {
-      noPhotos(galleryGrid);
+      emptyMessage(galleryGrid, "Photos coming soon.");
       if (shuffleBtn) shuffleBtn.style.display = "none";
     }
   }
@@ -149,12 +158,51 @@
       var countEl = document.getElementById("photo-count");
       if (countEl) countEl.textContent = "(" + allPhotos.length + ")";
     } else {
-      noPhotos(photoGrid);
+      emptyMessage(photoGrid, "Photos coming soon.");
     }
   }
 
+  // ---------- Gig posters: <div id="upcoming-grid"> and <div id="past-grid"> ----------
+  // The date comes from the filename, e.g. Gig-2023-10-28.jpg or Gig_2022_02_25.png.
+  // Posters dated today or later are "upcoming"; older ones are "past".
+  var GIG_DIR = "Img/Gigs/";
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function gigDate(path) {
+    var m = path.match(/(\d{4})[-_](\d{2})[-_](\d{2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function gigCaption(path) {
+    var d = gigDate(path);
+    return d ? d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() : "";
+  }
+  var upcomingGrid = document.getElementById("upcoming-grid");
+  var pastGrid = document.getElementById("past-grid");
+  var gigGrids = upcomingGrid || pastGrid;
+  if (gigGrids) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var posters = (window.GIG_POSTERS || []).map(function (n) { return GIG_DIR + n; });
+    var dated = posters.filter(gigDate);
+    var upcoming = dated.filter(function (p) { return gigDate(p) >= today; })
+                        .sort(function (a, b) { return gigDate(a) - gigDate(b); });   // soonest first
+    var past = posters.filter(function (p) { return upcoming.indexOf(p) === -1; })
+                      .sort(function (a, b) { return (gigDate(b) || 0) - (gigDate(a) || 0); }); // newest first
+    var gigOpts = {
+      caption: gigCaption,
+      alt: function (p) { return "Gig poster " + gigCaption(p); }
+    };
+    if (upcomingGrid) {
+      if (upcoming.length) render(upcomingGrid, upcoming, gigOpts);
+      else emptyMessage(upcomingGrid, "No shows announced right now. Follow us on " +
+        '<a href="https://en-gb.facebook.com/alphaomegametal/" target="_blank" rel="noopener">Facebook</a> or ' +
+        '<a href="https://instagram.com/alphaomegametal/" target="_blank" rel="noopener">Instagram</a> for the next one.');
+    }
+    if (pastGrid) {
+      if (past.length) render(pastGrid, past, gigOpts);
+      else emptyMessage(pastGrid, "Gig history coming soon.");
+    }
+  }
   // ---------- Lightbox (created only on pages with photos) ----------
-  if (!galleryGrid && !photoGrid) return;
+  if (!galleryGrid && !photoGrid && !gigGrids) return;
 
   var box = document.createElement("div");
   box.className = "lightbox";
@@ -176,12 +224,12 @@
 
   function show(i) {
     index = (i + current.length) % current.length;
-    boxImg.src = PHOTO_DIR + current[index];
-    boxImg.alt = "Alpha Omega photo " + (index + 1) + " of " + current.length;
+    boxImg.src = current[index];
+    boxImg.alt = "Image " + (index + 1) + " of " + current.length;
     boxCount.textContent = (index + 1) + " / " + current.length;
     // Preload neighbours so next/prev is instant
     [index + 1, index - 1].forEach(function (n) {
-      new Image().src = PHOTO_DIR + current[(n + current.length) % current.length];
+      new Image().src = current[(n + current.length) % current.length];
     });
   }
 
