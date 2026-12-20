@@ -33,5 +33,6 @@ window.GALLERY_PHOTOS = [
   "AO_IMG24i.jpg",
   "AO_IMG25.jpg",
   "AO_IMG26.jpg",
-  "AO_IMG27.jpg"
+  "AO_IMG27.jpg",
+  "AO_IMG28.jpg"
 ];
