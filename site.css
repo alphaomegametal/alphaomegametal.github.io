@@ -461,8 +461,9 @@ section { position: relative; padding: 100px 0; overflow: hidden; scroll-margin-
 }
 #upcoming-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1000px) { #upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-#home-gigs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1000px) { #home-gigs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Home page: a single row of posters (4 on desktop, 2 on smaller screens) */
+#home-gigs { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; }
+@media (max-width: 1000px) { #home-gigs { grid-template-columns: repeat(2, minmax(0, 1fr)); } #home-gigs > a:nth-child(n+3) { display: none; } }
 .empty-msg { margin: 0; padding: 30px; text-align: center; color: var(--grey); border: 1px dashed #333; }
 .empty-msg a { color: var(--white); border-bottom: 2px solid var(--red); text-decoration: none; }
 /* ---------- Merch ---------- */

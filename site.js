@@ -210,20 +210,13 @@
         '<a href="https://en-gb.facebook.com/alphaomegametal/" target="_blank" rel="noopener">Facebook</a> or ' +
         '<a href="https://instagram.com/alphaomegametal/" target="_blank" rel="noopener">Instagram</a> for the next one.');
     }
-    // Home page: upcoming shows if there are any, otherwise the latest past shows
+    // Home page: one row of randomly picked posters, no date captions
     if (homeGigs) {
       var n = parseInt(homeGigs.getAttribute("data-count"), 10) || 4;
-      var title = document.getElementById("home-gigs-title");
-      var showList = upcoming.length ? upcoming.slice(0, n) : past.slice(0, n);
-      if (title) {
-        var label = upcoming.length ? "Upcoming Shows" : "Recent Shows";
-        title.textContent = label;
-        title.setAttribute("data-ghost", "Gigs");
-      }
-      if (showList.length) render(homeGigs, showList, gigOpts);
+      var pick = shuffled(posters).slice(0, n);
+      if (pick.length) render(homeGigs, pick, { alt: gigOpts.alt });
       else emptyMessage(homeGigs, "Shows coming soon.");
-    }
-    // Past shows, grouped under a heading per year (newest year first).
+    }    // Past shows, grouped under a heading per year (newest year first).
     // The full-size viewer steps through all past posters, not just one year.
     if (pastGrid) {
       if (past.length) {
