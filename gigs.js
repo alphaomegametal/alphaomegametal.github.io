@@ -8,7 +8,6 @@ window.GIG_POSTERS = [
   "Gig_2018_05_24.jpg",
   "Gig_2018_08_30.jpg",
   "Gig_2018_08_BOA.jpg",
-  "Gig_2021_07_17.jpg",
   "Gig_2021_09_10.jpg",
   "Gig_2021_10_08.jpg",
   "Gig_2022_02_25.png",
