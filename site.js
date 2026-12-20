@@ -125,7 +125,8 @@
       }
       link.addEventListener("click", function (e) {
         e.preventDefault();
-        openLightbox(list, list.indexOf(src));
+        var lb = opts.lightboxList || list;
+        openLightbox(lb, lb.indexOf(src));
       });
       grid.appendChild(link);
     });
@@ -167,13 +168,25 @@
   // Posters dated today or later are "upcoming"; older ones are "past".
   var GIG_DIR = "Img/Gigs/";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // Accepts a full date (Gig-2023-10-28.jpg) or just year + month (Gig_2018_08_BOA.jpg).
+  function gigParts(path) {
+    var name = path.split("/").pop();
+    var m = name.match(/(\d{4})[-_](\d{2})(?:[-_](\d{2}))?/);
+    return m ? { y: +m[1], m: +m[2], d: m[3] ? +m[3] : 0 } : null;
+  }
   function gigDate(path) {
-    var m = path.match(/(\d{4})[-_](\d{2})[-_](\d{2})/);
-    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+    var p = gigParts(path);
+    return p ? new Date(p.y, p.m - 1, p.d || 1) : null;
+  }
+  // Last day the gig counts as "upcoming" (end of the month if there's no day)
+  function gigEnd(path) {
+    var p = gigParts(path);
+    return p ? (p.d ? new Date(p.y, p.m - 1, p.d) : new Date(p.y, p.m, 0)) : null;
   }
   function gigCaption(path) {
-    var d = gigDate(path);
-    return d ? d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() : "";
+    var p = gigParts(path);
+    if (!p) return "";
+    return (p.d ? p.d + " " : "") + MONTHS[p.m - 1] + " " + p.y;
   }
   var upcomingGrid = document.getElementById("upcoming-grid");
   var pastGrid = document.getElementById("past-grid");
@@ -183,7 +196,7 @@
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var posters = (window.GIG_POSTERS || []).map(function (n) { return GIG_DIR + n; });
     var dated = posters.filter(gigDate);
-    var upcoming = dated.filter(function (p) { return gigDate(p) >= today; })
+    var upcoming = dated.filter(function (p) { return gigEnd(p) >= today; })
                         .sort(function (a, b) { return gigDate(a) - gigDate(b); });   // soonest first
     var past = posters.filter(function (p) { return upcoming.indexOf(p) === -1; })
                       .sort(function (a, b) { return (gigDate(b) || 0) - (gigDate(a) || 0); }); // newest first
@@ -210,9 +223,28 @@
       if (showList.length) render(homeGigs, showList, gigOpts);
       else emptyMessage(homeGigs, "Shows coming soon.");
     }
+    // Past shows, grouped under a heading per year (newest year first).
+    // The full-size viewer steps through all past posters, not just one year.
     if (pastGrid) {
-      if (past.length) render(pastGrid, past, gigOpts);
-      else emptyMessage(pastGrid, "Gig history coming soon.");
+      if (past.length) {
+        pastGrid.innerHTML = "";
+        var years = [];
+        past.forEach(function (p) {
+          var y = gigParts(p) ? String(gigParts(p).y) : "Other";
+          if (years.indexOf(y) === -1) years.push(y);
+        });
+        years.forEach(function (y) {
+          var h = document.createElement("h3");
+          h.className = "gig-year";
+          h.textContent = y;
+          var grid = document.createElement("div");
+          grid.className = "poster-grid";
+          pastGrid.appendChild(h);
+          pastGrid.appendChild(grid);
+          var inYear = past.filter(function (p) { return (gigParts(p) ? String(gigParts(p).y) : "Other") === y; });
+          render(grid, inYear, { caption: gigOpts.caption, alt: gigOpts.alt, lightboxList: past });
+        });
+      } else emptyMessage(pastGrid, "Gig history coming soon.");
     }
   }
   // ---------- Lightbox (created only on pages with photos) ----------

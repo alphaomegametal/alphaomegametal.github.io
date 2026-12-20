@@ -431,14 +431,14 @@ section { position: relative; padding: 100px 0; overflow: hidden; scroll-margin-
 }
 .gig-heading::after { content: ""; flex: 1; height: 3px; background: var(--red); transform: skewX(-35deg); }
 .gig-block + .gig-block { margin-top: 90px; }
-.poster-grid { column-count: 4; column-gap: 20px; }
-@media (max-width: 1000px) { .poster-grid { column-count: 3; } }
-@media (max-width: 700px)  { .poster-grid { column-count: 2; column-gap: 12px; } }
+.poster-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px)  { .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.gig-year { margin: 40px 0 18px; font-family: var(--head); font-weight: 400; font-size: 1.6rem; letter-spacing: .1em; color: var(--red); }
+.gig-year:first-child { margin-top: 0; }
 .poster-grid a {
   position: relative;
   display: block;
-  margin-bottom: 20px;
-  break-inside: avoid;
   background: var(--steel);
   border: 1px solid var(--line);
   text-decoration: none;
@@ -459,12 +459,10 @@ section { position: relative; padding: 100px 0; overflow: hidden; scroll-margin-
   color: var(--white);
   border-top: 3px solid var(--red);
 }
-#upcoming-grid { column-count: 3; }
-@media (max-width: 1000px) { #upcoming-grid { column-count: 2; } }
-@media (max-width: 500px)  { #upcoming-grid, .poster-grid { column-count: 1; } }
-#home-gigs { column-count: 4; }
-@media (max-width: 1000px) { #home-gigs { column-count: 2; } }
-@media (max-width: 500px)  { #home-gigs { column-count: 1; } }
+#upcoming-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { #upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#home-gigs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { #home-gigs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .empty-msg { margin: 0; padding: 30px; text-align: center; color: var(--grey); border: 1px dashed #333; }
 .empty-msg a { color: var(--white); border-bottom: 2px solid var(--red); text-decoration: none; }
 /* ---------- Merch ---------- */
